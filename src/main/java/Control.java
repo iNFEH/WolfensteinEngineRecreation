@@ -402,6 +402,7 @@ public class Control extends JFrame implements ActionListener, KeyListener, Mous
 		}
 
 		player.rotate(dx * mouseSensitivity3D);
+		player.lookVertically(-dy * mouseSensitivity3D);
 		centerMouse();
 	}
 

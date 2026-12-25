@@ -5,9 +5,11 @@ import java.util.Set;
 /** Tracks the player's position, direction and active keys. */
 public class Player {
     private static final double COLLISION_RADIUS = 0.2; // close to wall tweaking
+    private static final double MAX_VERTICAL_LOOK = 0.30;
     private double playerPosX = 1.5;
     private double playerPosY = 5;
     private double playerAngle = 0;
+    private double verticalLook;
     private final double playerSpeed = 0.030;
     private final double playerRotSpeed = 0.030;
     private final Set<Integer> keys;
@@ -179,6 +181,24 @@ public class Player {
      */
     public void setAngle(final double angle) {
         playerAngle = angle % Math.TAU;
+    }
+
+    /**
+     * Returns the vertical look offset as a fraction of the viewport height.
+     *
+     * @return The offset, positive when looking up.
+     */
+    public double getVerticalLook() {
+        return verticalLook;
+    }
+
+    /**
+     * Adjusts vertical look, limited to 30 percent of the viewport height in either direction.
+     *
+     * @param amount The change as a fraction of the viewport height, positive to look up.
+     */
+    public void lookVertically(final double amount) {
+        verticalLook = Math.clamp(verticalLook + amount, -MAX_VERTICAL_LOOK, MAX_VERTICAL_LOOK);
     }
 
     /**
