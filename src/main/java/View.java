@@ -16,7 +16,6 @@ public class View extends JPanel {
 	private final RayCasting r;
 	private boolean topDownMode = false;
 	private BufferedImage background;
-	private int backgroundWidth;
 	private int backgroundFov;
 	private long fpsSampleStart = System.nanoTime();
 	private int paintedFrames;
@@ -92,14 +91,16 @@ public class View extends JPanel {
 			return;
 		}
 
+		// cache enough rows on either side of the horizon to draw any shifted view.
+		final int backgroundHeight = height * 2;
 		final int fov = r.getFovDegrees();
-		if (background == null || background.getHeight() != height
-				|| backgroundWidth != width || backgroundFov != fov) {
-			background = createBackground(height);
-			backgroundWidth = width;
+		if (background == null || background.getHeight() != backgroundHeight || backgroundFov != fov) {
+			background = createBackground(backgroundHeight);
 			backgroundFov = fov;
 		}
-		g.drawImage(background, 0, 0, width, height, null);
+		final int sourceTop = backgroundHeight / 2 - r.getHorizonY(height);
+
+		g.drawImage(background, 0, 0, width, height, 0, sourceTop, 1, sourceTop + height, null);
 	}
 
 	private BufferedImage createBackground(final int height) {
@@ -114,7 +115,7 @@ public class View extends JPanel {
 			graphics.setColor(FLOOR_COLOR);
 			graphics.fillRect(0, horizonY, 1, height - horizonY);
 
-			// cache the shading because player movement does not change these distances.
+			// only the row's distance from the horizon line affects shading at any given FOV.
 			for (int y = 0; y < height; y++) {
 				final int darkness = r.getSurfaceDarkness(y - horizonY);
 				graphics.setColor(new Color(0, 0, 0, darkness));

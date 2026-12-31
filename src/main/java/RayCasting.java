@@ -11,7 +11,6 @@ public class RayCasting {
 
     // 2.5d projection settings
     private final double halfWidth = RenderSettings.VIEW_WIDTH / 2.0;
-    private final double halfHeight = RenderSettings.VIEW_HEIGHT / 2.0;
     private double screenDist = halfWidth / Math.tan(halfFov);
     private final double scale = RenderSettings.VIEW_WIDTH / numRays;
 
@@ -60,6 +59,16 @@ public class RayCasting {
     }
 
     /**
+     * Returns the horizon row for the current vertical look.
+     *
+     * @param viewportHeight The height of the visible view, in pixels.
+     * @return The screen Y coordinate of the horizon.
+     */
+    public int getHorizonY(final int viewportHeight) {
+        return viewportHeight / 2 + (int) Math.round(viewportHeight * p.getVerticalLook());
+    }
+
+    /**
      * Returns the distance shading for a ceiling or floor row.
      *
      * @param rowOffset The row's vertical offset from the horizon, in pixels.
@@ -96,6 +105,7 @@ public class RayCasting {
         final int playerColumn = p.getPlayerColumn();
         final int playerRow = p.getPlayerRow();
         final double playerAngle = p.getPlayerAngle();
+        final int horizonY = getHorizonY(viewportHeight);
 
         for (int i = 0; i < numRays; i++) {
             final double screenX = i * scale + scale / 2 - halfWidth;
@@ -118,7 +128,7 @@ public class RayCasting {
             // use perpendicular distance to avoid getting a fisheye effect.
             final double perpendicularDepth = nearest.depth() * Math.cos(playerAngle - rayAngle);
 
-            drawWallStrip(g, i, viewportHeight, nearest, perpendicularDepth);
+            drawWallStrip(g, i, viewportHeight, horizonY, nearest, perpendicularDepth);
         }
     }
 
@@ -165,7 +175,7 @@ public class RayCasting {
         return new RayHit(Double.POSITIVE_INFINITY, along, 0);
     }
 
-    private void drawWallStrip(final Graphics g, final int rayIndex, final int viewportHeight,
+    private void drawWallStrip(final Graphics g, final int rayIndex, final int viewportHeight, final int horizonY,
             final RayHit hit, final double depth) {
         final BufferedImage wallTexture = t.getWallTexture(hit.wallType());
 
@@ -179,7 +189,7 @@ public class RayCasting {
         final double projHeight = screenDist / (depth + 0.0001);
         final int stripX = rayIndex * (int) scale;
         final int stripWidth = (int) scale;
-        final int stripY = (int) (halfHeight - projHeight / 2);
+        final int stripY = (int) (horizonY - projHeight / 2);
         final int stripHeight = Math.max(1, (int) projHeight);
 
         final int visibleTop = Math.max(0, stripY);
